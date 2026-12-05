@@ -168,11 +168,18 @@ def ensure_claude_config():
             return  # don't clobber a file we can't parse; it may be mid-write
     changed = not state.get("hasCompletedOnboarding")
     state["hasCompletedOnboarding"] = True
-    # Trust is inherited by subdirectories, so one entry covers every project.
-    proj = state.setdefault("projects", {}).setdefault("/home/dev/workspace", {})
-    if not proj.get("hasTrustDialogAccepted"):
-        proj["hasTrustDialogAccepted"] = True
-        changed = True
+    # Claude Code stops looking for an inherited trust entry at a git repo's
+    # root, so /home/dev/workspace alone no longer covers the projects (each is
+    # a repo): trust every project folder by its own path too.
+    projects = state.setdefault("projects", {})
+    dirs = ["/home/dev/workspace"]
+    if PROJECTS.is_dir():
+        dirs += [f"/home/dev/workspace/{p.name}" for p in PROJECTS.iterdir() if p.is_dir()]
+    for d in dirs:
+        proj = projects.setdefault(d, {})
+        if not proj.get("hasTrustDialogAccepted"):
+            proj["hasTrustDialogAccepted"] = True
+            changed = True
     if changed:
         atomic_write_json(state_path, state)
 
