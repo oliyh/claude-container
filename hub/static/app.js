@@ -140,8 +140,11 @@ function renderProject(p) {
       h("span", null, "devcontainer: ", pill),
       h("button", { disabled: img.building, onclick: () => act(() => api(`/api/projects/${p.name}/image/build`, {})) }, img.ready ? "Rebuild image" : "Build image")));
     if (img.error) el.append(h("p", { class: "bad" }, img.error));
-    if (img.building || img.error) {
-      el.append(h("pre", { "data-buildlog": p.name, onscroll: (e) => buildLogScroll.set(p.name, e.target.scrollTop) }, (img.log || []).join("\n")));
+    if (img.building || img.error || (img.log && img.log.length)) {
+      const text = (img.log || []).join("\n");
+      el.append(h("div", { class: "row spread" }, h("span", { class: "muted" }, "build log"),
+        h("button", { onclick: () => navigator.clipboard.writeText(text) }, "Copy log")));
+      el.append(h("pre", { "data-buildlog": p.name, onscroll: (e) => buildLogScroll.set(p.name, e.target.scrollTop) }, text));
     }
   }
 
@@ -291,8 +294,11 @@ function renderImage() {
   sec.append(h("div", { class: "row spread" }, pill,
     h("button", { disabled: image.building, onclick: () => act(() => api("/api/image/build", {})) }, image.ready ? "Rebuild (update Claude Code)" : "Build")));
   if (image.error) sec.append(h("p", { class: "bad" }, image.error));
-  if (image.building || image.error) {
-    sec.append(h("pre", { "data-buildlog": "__image__", onscroll: (e) => buildLogScroll.set("__image__", e.target.scrollTop) }, image.log.join("\n")));
+  if (image.building || image.error || image.log.length) {
+    const text = image.log.join("\n");
+    sec.append(h("div", { class: "row spread" }, h("span", { class: "muted" }, "build log"),
+      h("button", { onclick: () => navigator.clipboard.writeText(text) }, "Copy log")));
+    sec.append(h("pre", { "data-buildlog": "__image__", onscroll: (e) => buildLogScroll.set("__image__", e.target.scrollTop) }, text));
   }
 }
 

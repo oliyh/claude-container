@@ -357,8 +357,10 @@ class ImageBuild:
                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                 )
                 for line in p.stdout:
+                    line = line.rstrip()[:300]
+                    print(f"[build {self.tag}] {line}", flush=True)
                     with self.lock:
-                        self.log.append(line.rstrip()[:300])
+                        self.log.append(line)
                         del self.log[:-300]
                 if p.wait() != 0:
                     self.error = "build failed — see log"
