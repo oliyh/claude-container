@@ -112,7 +112,7 @@ RUN echo 'set -g focus-events on' > /etc/tmux.conf
 # Claude Code release without invalidating the heavy layers above.
 ARG CACHEBUST=0
 RUN echo "claude-code cachebust: ${CACHEBUST}" \
-    && npm install -g @anthropic-ai/claude-code
+    && npm install -g @anthropic-ai/claude-code && claude update
 
 COPY entrypoint.sh run-claude.sh /usr/local/bin/
 RUN chmod +x /usr/local/bin/entrypoint.sh /usr/local/bin/run-claude.sh
